@@ -1,0 +1,426 @@
+/* Famulus-Demo: die Szene "Er erinnert sich".
+   Wird von demo.js aufgebaut und läuft auf der Geschenkseite live.
+   Aus derselben Szene entstehen das GIF im README und das Video. */
+
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/lora-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+}
+
+.fd {
+  --cream: #fbf8f1;
+  --paper: #ffffff;
+  --ink: #1f2d28;
+  --ink-soft: #66756e;
+  --green: #1f3d33;
+  --green-deep: #1f3d33;
+  --gold: #caa24b;
+  --gold-soft: #f1e3bd;
+  --line: #e8e1d0;
+  --vault: #1f3d33;
+  --vault-2: #2b4d41;
+  --vault-ink: #dfe7e2;
+  --vault-soft: #a9bbb1;
+
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--fd-radius, 0px);
+  background: var(--cream);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  text-align: left;
+  line-height: 1.3;
+  font-size: 16px;
+  letter-spacing: normal;
+  text-wrap: wrap;
+}
+.fd h3, .fd h4, .fd p, .fd dl, .fd dd, .fd ul { margin: 0; padding: 0; text-wrap: wrap; }
+.fd *, .fd *::before, .fd *::after { box-sizing: border-box; }
+
+.fd-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Maße je Format ---------- */
+.fd--landscape { aspect-ratio: 1200 / 675; }
+.fd--landscape .fd-stage {
+  width: 1200px; height: 675px;
+  padding: 26px 44px 24px;
+  --fs: 19.5px; --fs-small: 14.5px; --row: 28px; --gap: 22px;
+}
+.fd--portrait { aspect-ratio: 440 / 820; }
+.fd--portrait .fd-stage {
+  width: 440px; height: 820px;
+  padding: 16px 16px 14px;
+  --fs: 15.5px; --fs-small: 12.5px; --row: 27px; --gap: 12px;
+}
+
+/* ---------- Kopfzeile ---------- */
+.fd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+}
+.fd-brand {
+  font-family: "Lora", Georgia, serif;
+  font-weight: 600;
+  font-size: calc(var(--fs) * 1.45);
+  letter-spacing: -0.01em;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.fd-brand i {
+  width: 0.5em; height: 0.5em; border-radius: 50%;
+  background: var(--gold);
+  display: block;
+}
+.fd-pill {
+  position: relative;
+  height: calc(var(--fs) * 2);
+  min-width: calc(var(--fs) * 12.5);
+  border-radius: 99px;
+  background: var(--green);
+  color: #fdf6e4;
+  font-weight: 600;
+  font-size: var(--fs);
+  overflow: hidden;
+}
+.fd-pill span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  white-space: nowrap;
+}
+.fd-pill svg { width: 1.05em; height: 1.05em; flex: none; }
+
+/* ---------- Die zwei Fenster ---------- */
+.fd-panels {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: var(--gap);
+  margin-top: var(--gap);
+}
+.fd--portrait .fd-panels { flex-direction: column; }
+
+.fd-chat, .fd-vault {
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.fd-chat {
+  flex: 1.42;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  box-shadow: 0 10px 30px rgba(77, 58, 20, 0.10);
+}
+.fd-vault {
+  flex: 1;
+  background: var(--vault);
+  color: var(--vault-ink);
+  box-shadow: 0 10px 30px rgba(20, 35, 30, 0.28);
+}
+.fd--portrait .fd-chat { flex: 1; }
+.fd--portrait .fd-vault { flex: none; height: 342px; }
+.fd--portrait .fd-chat, .fd--portrait .fd-vault { border-radius: 16px; }
+
+.fd-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.62em 0.9em;
+  font-size: var(--fs);
+  border-bottom: 1.5px solid var(--line);
+}
+.fd-vault .fd-head { border-bottom-color: rgba(255, 255, 255, 0.08); }
+.fd-head b { font-weight: 650; display: block; line-height: 1.2; }
+.fd-head small {
+  display: block;
+  font-size: var(--fs-small);
+  color: var(--ink-soft);
+  line-height: 1.25;
+}
+.fd-vault .fd-head small { color: var(--vault-soft); }
+.fd-avatar {
+  width: 2.05em; height: 2.05em; flex: none;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  display: grid;
+  place-items: center;
+  font-size: 1.05em;
+  line-height: 1;
+}
+.fd-vault .fd-avatar { background: var(--vault-2); color: var(--gold); }
+.fd-avatar svg { width: 1.1em; height: 1.1em; }
+.fd-avatar--bot { background: var(--green); }
+.fd-avatar--bot svg { width: 1.3em; height: 1.3em; margin-top: -0.12em; }
+
+/* ---------- Chat ---------- */
+.fd-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.fd-scene {
+  position: absolute;
+  inset: 0;
+  padding: 0.85em 0.9em 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  font-size: var(--fs);
+}
+.fd-msg {
+  max-width: 82%;
+  padding: 0.55em 0.85em;
+  border-radius: 1.05em;
+  line-height: 1.42;
+  will-change: transform, opacity;
+}
+.fd-user {
+  align-self: flex-end;
+  background: var(--green);
+  color: #fdf8ec;
+  border-bottom-right-radius: 0.3em;
+}
+.fd-bot {
+  align-self: flex-start;
+  background: #f3ecdd;
+  color: var(--ink);
+  border-bottom-left-radius: 0.3em;
+  min-height: 2.5em;
+}
+.fd-dots { display: inline-flex; gap: 0.28em; padding: 0.38em 0.1em; }
+.fd-dots i {
+  width: 0.42em; height: 0.42em; border-radius: 50%;
+  background: var(--ink-soft);
+  display: block;
+}
+.fd-divider {
+  align-self: center;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  width: 100%;
+}
+.fd-divider::before, .fd-divider::after {
+  content: "";
+  flex: 1;
+  height: 1.5px;
+  background: var(--line);
+}
+.fd-chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: #7a5505;
+  background: var(--gold-soft);
+  border-radius: 99px;
+  padding: 0.32em 0.8em 0.32em 0.6em;
+}
+.fd-chip svg { width: 1.1em; height: 1.1em; flex: none; }
+
+.fd-input {
+  flex: none;
+  margin: 0.6em 0.9em 0.8em;
+  height: 2.5em;
+  font-size: var(--fs);
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  padding: 0 0.3em 0 1em;
+  gap: 0.5em;
+}
+.fd-input-clip {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.fd-input-text { display: inline-block; padding-right: 4px; }
+.fd-input-text em { font-style: normal; color: #a9b0b6; }
+.fd-caret {
+  display: inline-block;
+  width: 2px; height: 1.1em;
+  margin-left: 1px;
+  vertical-align: -0.18em;
+  background: var(--green);
+}
+.fd-send {
+  width: 1.9em; height: 1.9em; flex: none;
+  border-radius: 50%;
+  background: var(--green);
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.fd-send svg { width: 1em; height: 1em; }
+
+/* ---------- Ordner ---------- */
+.fd .fd-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0.45em 0.55em 0.2em;
+  font-size: calc(var(--fs) * 0.92);
+  flex: none;
+}
+.fd-tree li {
+  height: var(--row);
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0 0.5em;
+  border-radius: 8px;
+  color: var(--vault-ink);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.fd-tree li.fd-dim { color: var(--vault-soft); }
+.fd-tree li.fd-l1 { padding-left: 1.7em; }
+.fd-tree li.fd-l2 { padding-left: 2.9em; }
+.fd-tree svg { width: 1.05em; height: 1.05em; flex: none; opacity: 0.9; }
+.fd-tree .fd-new { color: #fff; font-weight: 600; }
+.fd-tree .fd-new svg { color: var(--gold); opacity: 1; }
+.fd--portrait .fd-opt { display: none; }
+
+.fd-note {
+  flex: 1;
+  min-height: 0;
+  margin: 0.25em 0.7em 0.7em;
+  padding: 0.6em 0.95em 0.55em;
+  border-radius: 14px;
+  background: #fffdf6;
+  color: var(--ink);
+  font-size: calc(var(--fs) * 0.9);
+  line-height: 1.35;
+  will-change: transform, opacity;
+}
+.fd .fd-note h4 {
+  margin: 0 0 0.12em;
+  line-height: 1.25;
+  font-family: "Lora", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.32em;
+  color: var(--green);
+}
+.fd-note .fd-meta {
+  font-size: 0.82em;
+  color: var(--ink-soft);
+  margin-bottom: 0.3em;
+  white-space: nowrap;
+}
+.fd-note dl { margin: 0; }
+.fd-note dl div {
+  display: flex;
+  gap: 0.6em;
+  padding: 0.1em 0.4em;
+  margin: 0 -0.4em;
+  border-radius: 6px;
+}
+.fd-note dt { width: 3.4em; flex: none; color: var(--ink-soft); }
+.fd-note dd { margin: 0; font-weight: 600; }
+
+/* ---------- Unterzeile ---------- */
+.fd-caption {
+  flex: none;
+  position: relative;
+  height: calc(var(--fs) * 2.5);
+  margin-top: calc(var(--gap) * 0.75);
+  font-family: "Lora", Georgia, serif;
+  font-weight: 500;
+  font-size: calc(var(--fs) * 1.5);
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+.fd--portrait .fd-caption { font-size: calc(var(--fs) * 1.28); height: calc(var(--fs) * 2.3); }
+.fd-caption span {
+  position: absolute;
+  inset: 0;
+  display: block;
+  line-height: calc(var(--fs) * 2.5);
+  text-align: center;
+  white-space: nowrap;
+}
+.fd--portrait .fd-caption span { line-height: calc(var(--fs) * 2.3); }
+.fd-caption b { font-weight: 600; color: var(--green); }
+
+/* ---------- Schlusskarte ---------- */
+.fd-end {
+  position: absolute;
+  inset: 0;
+  background: var(--green-deep);
+  color: #fdf6e4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.25em;
+  font-size: var(--fs);
+}
+.fd-end .fd-bot-mark { line-height: 0; margin-bottom: 1.3em; }
+.fd-end .fd-bot-mark svg { width: 6.6em; height: auto; }
+.fd .fd-end h3 {
+  margin: 0;
+  color: inherit;
+  font-family: "Lora", Georgia, serif;
+  font-weight: 600;
+  font-size: 3.5em;
+  letter-spacing: 0.16em;
+  margin-right: -0.16em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.fd-end hr {
+  width: 3.4em; height: 3px; border: 0; border-radius: 3px;
+  background: var(--gold);
+  margin: 1.2em 0 0;
+  order: 3;
+}
+.fd .fd-end p {
+  margin: 0.75em 0 0;
+  color: #d9ceb8;
+  font-family: "Lora", Georgia, serif;
+  font-size: 1.7em;
+  font-weight: 400;
+}
+.fd--portrait .fd-end h3 { font-size: 2.9em; }
+.fd--portrait .fd-end p { font-size: 1.35em; }
