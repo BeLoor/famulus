@@ -18,13 +18,16 @@
     c2: "Neues Gespräch. <b>Er weiß es noch.</b>",
     reading: "liest Reiseplan",
     read: "Reiseplan gelesen",
+    introPre: "Ein Geschenk für Dich",
+    introPost: "Das ist Famulus.",
     endTitle: "Famulus",
     endSub: "Dein KI-Kollege mit Gedächtnis"
   };
 
-  /* Zeitplan in Millisekunden */
+  /* Zeitplan in Millisekunden. Zuerst das Auspacken, danach die zwei Szenen. */
+  var INTRO = 5700;
+  var I = { fadeIn: 0, wobble: 500, open: 1750, robot: 1900, title: 2300, sub: 2700, blink: 4050, out: INTRO - 700 };
   var T = {
-    endOut: 0,
     u1Type: 1000, u1Send: 3900,
     a1Think: 4300, a1Text: 5200, a1Done: 7300,
     folder: 5800, file: 6300, note: 6800,
@@ -34,8 +37,11 @@
     u2Type: 11700, u2Send: 13100,
     chip: 13500, a2Think: 13700, a2Text: 14900, a2Done: 18000,
     endIn: 21200,
-    total: 24600
+    total: 24200
   };
+  Object.keys(T).forEach(function (k) {
+    T[k] = Array.isArray(T[k]) ? T[k].map(function (v) { return v + INTRO; }) : T[k] + INTRO;
+  });
 
   var ICON = {
     folder: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6c.7 0 1.3.3 1.8.8L12.6 6.5h5.9A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>',
@@ -48,12 +54,12 @@
   /* Der Roboter von der Geschenkkarte */
   var ROBOT = '<svg viewBox="0 0 320 336" aria-hidden="true">' +
     '<rect x="154" y="34" width="12" height="62" rx="6" fill="#f5f1e6"/>' +
-    '<circle cx="160" cy="22" r="20" fill="#caa24b"/>' +
+    '<circle class="fd-ball" cx="160" cy="22" r="20" fill="#caa24b"/>' +
     '<rect x="3" y="173" width="40" height="75" rx="12" fill="#d9ceb8"/>' +
     '<rect x="277" y="173" width="40" height="75" rx="12" fill="#d9ceb8"/>' +
     '<rect x="30" y="92" width="260" height="236" rx="42" fill="#f5f1e6"/>' +
-    '<circle cx="106" cy="184" r="27" fill="#1f3d33"/><circle cx="113" cy="177" r="7" fill="#f5f1e6"/>' +
-    '<circle cx="214" cy="184" r="27" fill="#1f3d33"/><circle cx="221" cy="177" r="7" fill="#f5f1e6"/>' +
+    '<g class="fd-eye"><circle cx="106" cy="184" r="27" fill="#1f3d33"/><circle cx="113" cy="177" r="7" fill="#f5f1e6"/></g>' +
+    '<g class="fd-eye"><circle cx="214" cy="184" r="27" fill="#1f3d33"/><circle cx="221" cy="177" r="7" fill="#f5f1e6"/></g>' +
     '<rect x="105" y="249" width="110" height="32" rx="16" fill="#1f3d33"/>' +
     '<rect x="129" y="254" width="7" height="22" rx="3.5" fill="#f5f1e6"/>' +
     '<rect x="156.5" y="254" width="7" height="22" rx="3.5" fill="#f5f1e6"/>' +
@@ -66,6 +72,15 @@
   function easeBack(x) {
     var c1 = 1.70158, c3 = c1 + 1;
     return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  }
+  /* Fester Zufall, damit jedes Abspielen und jede Aufnahme gleich aussieht */
+  function seeded(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+      var x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
   }
   function el(tag, cls, html) {
     var n = document.createElement(tag);
@@ -153,8 +168,29 @@
     stage.appendChild(caption);
 
     var end = el("div", "fd-end",
-      '<div class="fd-bot-mark">' + ROBOT + '</div><h3>' + TEXT.endTitle + "</h3><hr><p>" + TEXT.endSub + "</p>");
+      '<div class="fd-end-in"><div class="fd-bot-mark">' + ROBOT + '</div><h3>' + TEXT.endTitle + "</h3><hr><p>" +
+      TEXT.endSub + "</p></div>");
     stage.appendChild(end);
+
+    /* Das Auspacken */
+    var intro = el("div", "fd-intro",
+      '<div class="fd-intro-title"><span>' + TEXT.introPre + "</span><span>" + TEXT.introPost + "</span></div>" +
+      '<div class="fd-gift"><i class="fd-glow"></i><div class="fd-gift-in"><i class="fd-gshadow"></i>' +
+      '<div class="fd-grobot">' + ROBOT + '</div><div class="fd-glid"><span class="fd-bow"><i></i><i></i><b></b></span></div>' +
+      '<div class="fd-gbox"></div></div><div class="fd-confetti"></div></div>' +
+      '<div class="fd-intro-sub">' + TEXT.endSub + "</div>");
+    stage.appendChild(intro);
+    var rnd = seeded(7), bits = [], colors = ["#caa24b", "#e3c57c", "#f5f1e6", "#d9ceb8"];
+    var holder = intro.querySelector(".fd-confetti");
+    for (var k = 0; k < 64; k++) {
+      var ang = -Math.PI / 2 + (rnd() - 0.5) * 2.5, sp = 9 + rnd() * 25, bit = el("i");
+      bit.style.width = (0.26 + rnd() * 0.34).toFixed(2) + "em";
+      bit.style.height = (0.16 + rnd() * 0.22).toFixed(2) + "em";
+      bit.style.background = colors[k % colors.length];
+      holder.appendChild(bit);
+      bits.push({ node: bit, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, rot: rnd() * 360,
+        vr: (rnd() - 0.5) * 700, life: 1.5 + rnd() * 1.2 });
+    }
 
     root.appendChild(stage);
 
@@ -163,7 +199,13 @@
       u1: u1, a1: a1, u2: u2, a2: a2, divider: divider, chip: chip,
       inputText: inputText, rFolder: rFolder, rFile: rFile, note: note,
       lines: note.querySelectorAll("dl div"), c1: c1, c2: c2, end: end,
-      tree: tree
+      endIn: end.firstChild, tree: tree, intro: intro, bits: bits,
+      titlePre: intro.querySelector(".fd-intro-title").children[0],
+      titlePost: intro.querySelector(".fd-intro-title").children[1],
+      giftIn: intro.querySelector(".fd-gift-in"), lid: intro.querySelector(".fd-glid"),
+      grobot: intro.querySelector(".fd-grobot"), glow: intro.querySelector(".fd-glow"),
+      sub: intro.querySelector(".fd-intro-sub"), eyes: intro.querySelectorAll(".fd-eye"),
+      ball: intro.querySelector(".fd-ball")
     };
   }
 
@@ -209,13 +251,16 @@
     opts = opts || {};
     var layout = opts.layout || "auto";
     var d, cache = {}, current = null;
+    /* Ohne Auspacken (auf der Geschenkseite) beginnt die Schleife erst danach. */
+    var withIntro = opts.intro !== false;
+    var lo = withIntro ? 0 : I.out, span = T.total - lo;
 
     function applyLayout() {
       var w = root.clientWidth || 1200;
       var want = layout === "auto" ? (w < 620 ? "portrait" : "landscape") : layout;
       if (want !== current) {
         current = want;
-        root.className = "fd fd--" + want + (opts.className ? " " + opts.className : "");
+        root.className = "fd fd--" + want + (withIntro ? "" : " fd--nointro") + (opts.className ? " " + opts.className : "");
         d = build(root);
         cache = {};
       }
@@ -224,12 +269,59 @@
     }
 
     function renderAt(ms) {
-      var t = ((ms % T.total) + T.total) % T.total;
+      var t = lo + (((ms % span) + span) % span);
 
-      /* Schlusskarte: blendet am Anfang aus und am Ende ein */
-      var endO = Math.max(1 - easeOut(prog(t, T.endOut, 700)), easeOut(prog(t, T.endIn, 800)));
+      /* Schlusskarte: blendet am Ende ein. Ihr Inhalt verschwindet kurz vor dem Neustart. */
+      var endO = easeOut(prog(t, T.endIn, 800));
       d.end.style.opacity = endO.toFixed(3);
       d.end.style.visibility = endO > 0.001 ? "visible" : "hidden";
+      d.endIn.style.opacity = String(1 - prog(t, T.total - 500, 420));
+
+      /* Auspacken */
+      var io = 1 - easeOut(prog(t, I.out, 700));
+      d.intro.style.opacity = io.toFixed(3);
+      d.intro.style.visibility = io > 0.001 ? "visible" : "hidden";
+      if (withIntro && io > 0.001) {
+        var fin = easeOut(prog(t, I.fadeIn, 450));
+        var wob = 0;
+        if (t > I.wobble && t < I.open) {
+          var u = (t - I.wobble) / (I.open - I.wobble);
+          wob = 3.6 * Math.sin(u * Math.PI * 6) * Math.sin(u * Math.PI);
+        }
+        d.giftIn.style.opacity = String(fin);
+        d.giftIn.style.transform = "rotate(" + wob.toFixed(3) + "deg)";
+        var op = prog(t, I.open, 900), oe = easeOut(op);
+        d.lid.style.transform = "translate(" + (-58 * oe).toFixed(2) + "%," + (-330 * oe).toFixed(2) + "%) rotate(" +
+          (-38 * oe).toFixed(2) + "deg)";
+        d.lid.style.opacity = String(1 - clamp((op - 0.4) / 0.6));
+        var rp = prog(t, I.robot, 800), rb = easeBack(rp);
+        var bob = t > I.robot + 900 ? Math.sin((t - I.robot - 900) / 520) * 1.5 : 0;
+        d.grobot.style.opacity = String(clamp(rp * 6));
+        d.grobot.style.transform = "translateY(" + (8 - 93 * rb + bob).toFixed(2) + "%) scale(" + (0.86 + 0.14 * rb).toFixed(4) + ")";
+        d.glow.style.opacity = String(easeOut(op));
+        d.glow.style.transform = "scale(" + (0.5 + 0.5 * easeOut(prog(t, I.open, 1300))).toFixed(3) + ")";
+        d.titlePre.style.opacity = String(fin * (1 - prog(t, I.open - 50, 350)));
+        d.titlePre.style.transform = "translateY(" + (-prog(t, I.open - 50, 350) * 12).toFixed(2) + "px)";
+        var tp = easeOut(prog(t, I.title, 500));
+        d.titlePost.style.opacity = String(tp);
+        d.titlePost.style.transform = "translateY(" + ((1 - tp) * 12).toFixed(2) + "px)";
+        var sp2 = easeOut(prog(t, I.sub, 500));
+        d.sub.style.opacity = String(sp2);
+        d.sub.style.transform = "translateY(" + ((1 - sp2) * 10).toFixed(2) + "px)";
+        var blink = Math.max(0, 1 - Math.abs(t - I.blink) / 130);
+        for (var e = 0; e < d.eyes.length; e++) d.eyes[e].style.transform = "scaleY(" + (1 - 0.92 * blink).toFixed(3) + ")";
+        var pulse = t > I.robot + 900 ? Math.max(0, Math.sin((t - I.robot - 900) / 330)) : 0;
+        d.ball.style.transform = "scale(" + (1 + 0.2 * pulse).toFixed(3) + ")";
+        var tau = (t - I.open - 60) / 1000;
+        for (var b = 0; b < d.bits.length; b++) {
+          var c = d.bits[b];
+          if (tau <= 0 || tau >= c.life) { c.node.style.opacity = "0"; continue; }
+          var drag = (1 - Math.exp(-1.7 * tau)) / 1.7;
+          c.node.style.opacity = String(1 - Math.pow(tau / c.life, 3));
+          c.node.style.transform = "translate(" + (c.vx * drag).toFixed(3) + "em," +
+            (c.vy * drag + 15 * tau * tau).toFixed(3) + "em) rotate(" + (c.rot + c.vr * tau).toFixed(1) + "deg)";
+        }
+      }
 
       /* Tagesanzeige */
       var sw = prog(t, T.switchAt + 150, 500);
@@ -240,7 +332,7 @@
 
       /* Unterzeile */
       var cs = prog(t, T.switchAt + 200, 600);
-      d.c1.style.opacity = String(easeOut(prog(t, 500, 500)) * (1 - clamp(cs * 2)));
+      d.c1.style.opacity = String(1 - clamp(cs * 2));
       d.c2.style.opacity = String(clamp(cs * 2 - 1));
       d.c2.style.transform = "translateY(" + ((1 - easeOut(cs)) * 8) + "px)";
 
@@ -346,8 +438,9 @@
       }, { threshold: 0.05 }).observe(root);
     }
 
-    return { renderAt: renderAt, play: play, stop: stop, duration: T.total, relayout: applyLayout };
+    return { renderAt: renderAt, play: play, stop: stop, duration: span, relayout: applyLayout };
   }
 
-  window.FamulusDemo = { mount: mount, duration: T.total, STILL: 19500, ROBOT: ROBOT };
+  /* STILL: ein gutes Standbild, gezählt ab dem Ende des Auspackens */
+  window.FamulusDemo = { mount: mount, duration: T.total, STILL: 19500 + 700, ROBOT: ROBOT };
 })();
