@@ -187,7 +187,7 @@
   .hero.opened .gift { cursor: default; }
   .hero.opened .gift-inner { animation: none; }
   .hero.opened .gift-lid { transform: translate(-58%, -330%) rotate(-38deg); opacity: 0; }
-  .hero.opened .gift-robot { opacity: 1; transform: translateY(-72%) scale(1); }
+  .hero.opened .gift-robot { opacity: 1; transform: translateY(-85%) scale(1); }
   .hero.opened .gift-robot svg { animation: bob 3.2s ease-in-out 1.2s infinite; }
   .hero.opened .eye { animation: blink 4.6s ease-in-out 1.6s infinite; }
   .hero.opened .ball { animation: pulse 2.3s ease-in-out 1.2s infinite; }
@@ -197,7 +197,7 @@
   .js .hero.opened .pre { opacity: 0; visibility: hidden; transform: translateY(-14px); }
   .hero.opened .post { transition-delay: 0.55s; }
   .no-js .pre, .no-js .gift-lid { display: none; }
-  .no-js .gift-robot { opacity: 1; transform: translateY(-72%); }
+  .no-js .gift-robot { opacity: 1; transform: translateY(-85%); }
 
   @keyframes wobble {
     0%, 62%, 100% { transform: rotate(0); }
@@ -552,9 +552,9 @@
 
   /* ---------- Demo ---------- */
   var stage = document.getElementById("demo-stage");
-  var demo = FamulusDemo.mount(stage, { layout: "auto", still: FamulusDemo.STILL });
+  var demo = FamulusDemo.mount(stage, { layout: "auto", intro: false, still: FamulusDemo.STILL });
   var started = false;
-  function startDemo() { started = true; demo.play(600); }
+  function startDemo() { started = true; demo.play(350); }
   document.getElementById("replay").addEventListener("click", startDemo);
   if (!reduced && typeof IntersectionObserver !== "undefined") {
     new IntersectionObserver(function (e, obs) {
