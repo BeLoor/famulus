@@ -1,10 +1,17 @@
 # Famulus: Dein KI-Kollege mit Gedächtnis
 
-> **Öffne diese Seite am Laptop oder PC**, nicht am Handy: `github.com/BeLoor/famulus`. Du brauchst hier kein Konto und musst Dich nirgends anmelden.
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/BeLoor/famulus/main/docs/assets/famulus-demo-hochkant.gif">
+  <img src="https://raw.githubusercontent.com/BeLoor/famulus/main/docs/assets/famulus-demo.gif" width="100%" alt="Animation: Am Montag erzählst Du dem Assistenten von einer Wanderreise im Allgäu mit Hund Bruno. Er legt dazu eine Notiz in Deinem Ordner an. Drei Wochen später, in einem neuen Gespräch, weiß er noch, dass die Unterkunft fehlt und Bruno mitkommt.">
+</picture>
 
 Ein Famulus war früher der Gehilfe einer Gelehrten oder eines Gelehrten. Dieser hier ist ein KI-Assistent, der sich merkt, was Ihr besprochen habt.
 
 Normale KI-Chats fangen jedes Mal bei null an. Famulus nicht: Er arbeitet in einem Ordner auf Deinem Rechner, schreibt dort Notizen und liest sie beim nächsten Mal wieder. Du siehst alles, was er sich merkt, und kannst es jederzeit ändern.
+
+🎁 **Du hast Famulus geschenkt bekommen?** [Pack ihn hier aus.](https://beloor.github.io/famulus/) Das geht auch am Handy.
+
+> **Zum Einrichten: Öffne diese Seite am Laptop oder PC**, nicht am Handy: `github.com/BeLoor/famulus`. Du brauchst hier kein Konto und musst Dich nirgends anmelden.
 
 **Für wen:** für alle, die einen Laptop oder PC haben. Du musst nichts von Technik verstehen und nirgends Befehle tippen.
 

@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="de" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Famulus: ein Geschenk für Dich</title>
+<meta name="description" content="Famulus ist ein KI-Assistent, der sich merkt, was Ihr besprochen habt. Pack ihn aus.">
+<meta name="theme-color" content="#1f3d33">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Famulus: ein Geschenk für Dich">
+<meta property="og:description" content="Ein KI-Assistent, der sich merkt, was Ihr besprochen habt. Pack ihn aus.">
+<meta property="og:image" content="https://beloor.github.io/famulus/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="demo.css">
+<script>document.documentElement.className = "js";</script>
+<style>
+  :root {
+    --green: #1f3d33;
+    --green-2: #2b4d41;
+    --cream: #fbf8f1;
+    --head: #f5f1e6;
+    --beige: #d9ceb8;
+    --gold: #caa24b;
+    --ink: #1f2d28;
+    --ink-soft: #5c6b64;
+    --line: #e8e1d0;
+    --serif: "Lora", Georgia, "Times New Roman", serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+  a { color: inherit; }
+  .wrap { width: min(100% - 40px, 1040px); margin-inline: auto; }
+
+  /* ---------- Auspacken ---------- */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    background: var(--green);
+    color: var(--head);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 36px 20px 40px;
+    overflow: hidden;
+  }
+  #sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .stack { display: grid; justify-items: center; position: relative; z-index: 1; width: 100%; }
+  .stack > * { grid-area: 1 / 1; transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.6s; }
+  .eyebrow {
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.9em;
+  }
+  .hero h1 { font-size: clamp(2.2rem, 8.4vw, 4rem); letter-spacing: -0.01em; }
+  .hero-bottom { margin-top: 26px; min-height: 9.2em; align-items: start; }
+  .hint { color: var(--beige); font-size: 1.02rem; }
+  .hint span { display: inline-block; animation: nudge 2.4s ease-in-out infinite; }
+  .after-text { max-width: 30em; color: var(--beige); font-size: 1.1rem; }
+  .after-text p { margin-bottom: 1.3em; }
+  .after-text strong { color: var(--head); font-weight: 600; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55em;
+    min-height: 3.1em;
+    padding: 0.7em 1.5em;
+    border-radius: 99px;
+    border: 0;
+    background: var(--gold);
+    color: #1c2f28;
+    font: 600 1.02rem/1.2 var(--sans);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover { background: #d8b25e; transform: translateY(-1px); }
+  .btn:active { transform: translateY(1px); }
+  .btn svg { width: 1.1em; height: 1.1em; }
+  .btn--ghost { background: transparent; color: var(--head); box-shadow: inset 0 0 0 1.5px rgba(245, 241, 230, 0.45); }
+  .btn--ghost:hover { background: rgba(245, 241, 230, 0.08); }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+
+  /* Das Paket */
+  .gift {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(14px, min(4.3vw, 2.9vh), 26px);
+    width: 13em;
+    height: 14.2em;
+    margin-top: 3.4em;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    display: block;
+    flex: none;
+  }
+  .gift-inner { position: absolute; inset: 0; display: block; animation: wobble 3.6s ease-in-out infinite; transform-origin: 50% 100%; }
+  .gift-shadow {
+    position: absolute; left: 6%; right: 6%; bottom: -0.7em; height: 1.5em;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.28);
+    filter: blur(9px);
+  }
+  .gift-glow {
+    position: absolute; left: 50%; top: 34%;
+    width: 22em; height: 22em;
+    margin: -11em 0 0 -11em;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(202, 162, 75, 0.55), rgba(202, 162, 75, 0) 62%);
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.9s ease, transform 1.2s ease;
+    pointer-events: none;
+  }
+  .gift-box {
+    position: absolute; left: 1em; right: 1em; bottom: 0; height: 8.4em;
+    border-radius: 0.5em 0.5em 0.9em 0.9em;
+    background: linear-gradient(180deg, #e6dfcd 0, var(--head) 16%, var(--head) 100%);
+    z-index: 2;
+  }
+  .gift-box::before, .gift-lid::before {
+    content: "";
+    position: absolute; top: 0; bottom: 0; left: 50%;
+    width: 1.9em; margin-left: -0.95em;
+    background: var(--gold);
+  }
+  .gift-lid {
+    position: absolute; left: 0.2em; right: 0.2em; bottom: 8.1em; height: 2.5em;
+    border-radius: 0.55em;
+    background: var(--head);
+    box-shadow: 0 0.35em 0 rgba(31, 61, 51, 0.12);
+    z-index: 3;
+    transition: transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s ease 0.35s;
+  }
+  .bow { position: absolute; left: 50%; bottom: 100%; width: 0; height: 0; }
+  .bow i {
+    position: absolute; bottom: -0.3em;
+    width: 3.4em; height: 2.5em;
+    border: 0.62em solid var(--gold);
+    border-radius: 60% 60% 45% 45%;
+  }
+  .bow i:first-child { right: -0.2em; transform: rotate(-24deg); transform-origin: 100% 100%; }
+  .bow i:last-of-type { left: -0.2em; transform: rotate(24deg); transform-origin: 0 100%; }
+  .bow b {
+    position: absolute; left: -0.75em; bottom: -0.45em;
+    width: 1.5em; height: 1.25em;
+    border-radius: 0.4em;
+    background: #b88f3a;
+  }
+  .gift-robot {
+    position: absolute; left: 50%; bottom: 0.4em;
+    width: 8em; margin-left: -4em;
+    z-index: 1;
+    opacity: 0;
+    transform: translateY(8%) scale(0.86);
+    transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) 0.18s, opacity 0.2s ease 0.18s;
+    line-height: 0;
+  }
+  .gift-robot svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .eye { transform-box: fill-box; transform-origin: 50% 50%; }
+  .ball { transform-box: fill-box; transform-origin: 50% 50%; }
+
+  /* Zustand: ausgepackt */
+  .hero.opened .gift { cursor: default; }
+  .hero.opened .gift-inner { animation: none; }
+  .hero.opened .gift-lid { transform: translate(-58%, -330%) rotate(-38deg); opacity: 0; }
+  .hero.opened .gift-robot { opacity: 1; transform: translateY(-72%) scale(1); }
+  .hero.opened .gift-robot svg { animation: bob 3.2s ease-in-out 1.2s infinite; }
+  .hero.opened .eye { animation: blink 4.6s ease-in-out 1.6s infinite; }
+  .hero.opened .ball { animation: pulse 2.3s ease-in-out 1.2s infinite; }
+  .hero.opened .gift-glow { opacity: 1; transform: scale(1); }
+
+  .js .hero:not(.opened) .post { opacity: 0; visibility: hidden; transform: translateY(14px); }
+  .js .hero.opened .pre { opacity: 0; visibility: hidden; transform: translateY(-14px); }
+  .hero.opened .post { transition-delay: 0.55s; }
+  .no-js .pre, .no-js .gift-lid { display: none; }
+  .no-js .gift-robot { opacity: 1; transform: translateY(-72%); }
+
+  @keyframes wobble {
+    0%, 62%, 100% { transform: rotate(0); }
+    68% { transform: rotate(-3.2deg); }
+    76% { transform: rotate(2.8deg); }
+    84% { transform: rotate(-1.6deg); }
+    92% { transform: rotate(0.8deg); }
+  }
+  @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3.5%); } }
+  @keyframes blink { 0%, 44%, 50%, 100% { transform: scaleY(1); } 47% { transform: scaleY(0.08); } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+
+  /* ---------- Inhalt ---------- */
+  section { padding: clamp(56px, 9vw, 104px) 0; }
+  .kicker {
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase;
+    color: #a07d2c; margin-bottom: 0.9em;
+  }
+  h2 { font-size: clamp(1.9rem, 5.4vw, 3rem); color: var(--green); letter-spacing: -0.01em; }
+  .lead { font-size: clamp(1.05rem, 2.2vw, 1.22rem); color: var(--ink-soft); max-width: 38em; margin-top: 0.9em; }
+  .center { text-align: center; }
+  .center .lead { margin-inline: auto; }
+
+  .demo-frame {
+    margin-top: clamp(28px, 5vw, 48px);
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1.5px solid var(--line);
+    box-shadow: 0 24px 60px rgba(31, 61, 51, 0.14);
+    background: var(--cream);
+  }
+  .demo-frame .fd { --fd-radius: 0px; }
+  .demo-note { margin-top: 14px; font-size: 0.92rem; color: var(--ink-soft); text-align: center; }
+  .replay {
+    background: none; border: 0; padding: 0.3em 0.2em; cursor: pointer;
+    font: 600 0.92rem var(--sans); color: var(--green);
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+
+  .tint { background: #f3eee1; }
+  .grid3 { display: grid; gap: 18px; grid-template-columns: repeat(3, 1fr); margin-top: clamp(28px, 5vw, 44px); }
+  .card {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+    padding: 26px 24px 24px;
+  }
+  .card .num {
+    width: 2.3em; height: 2.3em; border-radius: 50%;
+    background: var(--green); color: var(--gold);
+    display: grid; place-items: center;
+    font: 600 1.05rem var(--serif);
+    margin-bottom: 1em;
+  }
+  .card h3 { font-size: 1.32rem; color: var(--green); margin-bottom: 0.45em; }
+  .card p { color: var(--ink-soft); }
+
+  .ideas { display: grid; gap: 16px; grid-template-columns: repeat(6, 1fr); margin-top: clamp(28px, 5vw, 44px); }
+  .idea {
+    grid-column: span 2;
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+    padding: 22px 22px 20px;
+    display: flex; flex-direction: column; gap: 0.7em;
+  }
+  .idea:nth-child(4), .idea:nth-child(5) { grid-column: span 3; }
+  .idea .emoji { font-size: 1.7rem; line-height: 1; }
+  .idea h3 { font-size: 1.2rem; color: var(--green); }
+  .idea blockquote {
+    margin: 0;
+    padding: 0.75em 0.95em;
+    border-radius: 1em 1em 0.3em 1em;
+    background: var(--green);
+    color: #fdf8ec;
+    font-size: 0.97rem;
+    line-height: 1.45;
+    align-self: flex-end;
+  }
+
+  .start { background: var(--green); color: var(--head); text-align: center; }
+  .start h2 { color: var(--head); }
+  .start .kicker { color: var(--gold); }
+  .start .lead { color: var(--beige); margin-inline: auto; }
+  .steps {
+    list-style: none; padding: 0; margin: clamp(28px, 5vw, 44px) auto 0;
+    display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr);
+    text-align: left; counter-reset: s;
+  }
+  .steps li {
+    counter-increment: s;
+    background: var(--green-2);
+    border-radius: 18px;
+    padding: 20px 20px 20px;
+    color: var(--beige);
+  }
+  .steps li::before {
+    content: counter(s);
+    display: block;
+    font: 600 1.6rem/1 var(--serif);
+    color: var(--gold);
+    margin-bottom: 0.5em;
+  }
+  .steps strong { color: var(--head); font-weight: 600; display: block; font-size: 1.08rem; margin-bottom: 0.2em; }
+  .address {
+    display: inline-block;
+    margin-top: clamp(28px, 5vw, 40px);
+    font: 600 clamp(1.25rem, 4.6vw, 1.9rem)/1.2 var(--sans);
+    color: var(--head);
+    letter-spacing: -0.01em;
+    word-break: break-word;
+  }
+  .actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .small { margin-top: 18px; font-size: 0.92rem; color: var(--beige); min-height: 1.5em; }
+
+  footer {
+    background: #19332a; color: #a9bbb1;
+    text-align: center; font-size: 0.88rem;
+    padding: 26px 20px calc(26px + env(safe-area-inset-bottom));
+  }
+
+  @media (max-width: 820px) {
+    .grid3, .steps { grid-template-columns: 1fr; }
+    .ideas { grid-template-columns: 1fr; }
+    .idea, .idea:nth-child(4), .idea:nth-child(5) { grid-column: auto; }
+    .demo-frame { border-radius: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .gift-inner, .hint span, .hero.opened .gift-robot svg, .hero.opened .eye, .hero.opened .ball { animation: none !important; }
+    .gift-lid, .gift-robot, .gift-glow, .stack > * { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <div class="stack hero-top">
+    <div class="pre">
+      <p class="eyebrow" id="eyebrow">Eine Überraschung</p>
+      <h1>Ein Geschenk für Dich</h1>
+    </div>
+    <div class="post" aria-live="polite">
+      <p class="eyebrow">Dein Geschenk</p>
+      <h1>Das ist Famulus.</h1>
+    </div>
+  </div>
+
+  <button class="gift" id="gift" type="button" aria-label="Geschenk auspacken">
+    <span class="gift-glow"></span>
+    <span class="gift-inner">
+      <span class="gift-shadow"></span>
+      <span class="gift-robot">
+        <svg viewBox="0 0 320 336" aria-hidden="true">
+          <rect x="154" y="34" width="12" height="62" rx="6" fill="#f5f1e6"/>
+          <circle class="ball" cx="160" cy="22" r="20" fill="#caa24b"/>
+          <rect x="3" y="173" width="40" height="75" rx="12" fill="#d9ceb8"/>
+          <rect x="277" y="173" width="40" height="75" rx="12" fill="#d9ceb8"/>
+          <rect x="30" y="92" width="260" height="236" rx="42" fill="#f5f1e6"/>
+          <g class="eye"><circle cx="106" cy="184" r="27" fill="#1f3d33"/><circle cx="113" cy="177" r="7" fill="#f5f1e6"/></g>
+          <g class="eye"><circle cx="214" cy="184" r="27" fill="#1f3d33"/><circle cx="221" cy="177" r="7" fill="#f5f1e6"/></g>
+          <rect x="105" y="249" width="110" height="32" rx="16" fill="#1f3d33"/>
+          <rect x="129" y="254" width="7" height="22" rx="3.5" fill="#f5f1e6"/>
+          <rect x="156.5" y="254" width="7" height="22" rx="3.5" fill="#f5f1e6"/>
+          <rect x="184" y="254" width="7" height="22" rx="3.5" fill="#f5f1e6"/>
+        </svg>
+      </span>
+      <span class="gift-lid"><span class="bow"><i></i><i></i><b></b></span></span>
+      <span class="gift-box"></span>
+    </span>
+  </button>
+
+  <div class="stack hero-bottom">
+    <p class="pre hint"><span id="hint">Tipp auf das Paket</span></p>
+    <div class="post after-text">
+      <p><strong>Dein KI-Kollege mit Gedächtnis.</strong> Er merkt sich, was Ihr besprochen habt.</p>
+      <a class="btn" href="#demo">Zeig mir, was er kann
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="demo">
+    <div class="wrap center">
+      <p class="kicker">Der Unterschied</p>
+      <h2>Er weiß es noch.</h2>
+      <p class="lead">Normale KI-Chats fangen jedes Mal bei null an. Famulus nicht: Er arbeitet in einem Ordner auf Deinem Rechner, schreibt dort Notizen und liest sie beim nächsten Mal wieder.</p>
+      <div class="demo-frame"><div id="demo-stage" role="img" aria-label="Animation: Am Montag erzählst Du dem Assistenten von einer Wanderreise im Allgäu mit Hund Bruno. Er legt dazu eine Notiz in Deinem Ordner an. Drei Wochen später, in einem neuen Gespräch, liest er die Notiz und weiß noch, dass die Unterkunft fehlt und Bruno mitkommt."></div></div>
+      <p class="demo-note"><button class="replay" id="replay" type="button">Noch einmal von vorn</button></p>
+    </div>
+  </section>
+
+  <section class="tint">
+    <div class="wrap">
+      <div class="center">
+        <p class="kicker">Was Du davon hast</p>
+        <h2>Ein Assistent, der bei Dir bleibt</h2>
+      </div>
+      <div class="grid3">
+        <div class="card">
+          <div class="num">1</div>
+          <h3>Er merkt sich Dinge</h3>
+          <p>Sag „Merk Dir das“, und es landet sicher im Gedächtnis. Beim nächsten Mal weiß er, wer Du bist und woran Ihr arbeitet.</p>
+        </div>
+        <div class="card">
+          <div class="num">2</div>
+          <h3>Du siehst alles</h3>
+          <p>Du siehst alles, was er sich merkt, und kannst es jederzeit ändern. Die Notizen liegen in Deinem Ordner auf Deinem Rechner.</p>
+        </div>
+        <div class="card">
+          <div class="num">3</div>
+          <h3>Ganz ohne Technik</h3>
+          <p>Du musst nichts von Technik verstehen und nirgends Befehle tippen. Du schreibst einfach, was Du brauchst.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="center">
+        <p class="kicker">Zum Ausprobieren</p>
+        <h2>Fünf Ideen für die erste Woche</h2>
+      </div>
+      <div class="ideas">
+        <div class="idea"><span class="emoji" aria-hidden="true">🥾</span><h3>Reise planen</h3><blockquote>Ich will im Mai eine Woche wandern. Stell mir Fragen und leg einen Reiseplan an.</blockquote></div>
+        <div class="idea"><span class="emoji" aria-hidden="true">🍲</span><h3>Rezepte sammeln</h3><blockquote>Ich diktiere Dir drei Lieblingsrezepte. Leg für jedes eine Notiz an.</blockquote></div>
+        <div class="idea"><span class="emoji" aria-hidden="true">💼</span><h3>Bewerbung vorbereiten</h3><blockquote>Hier ist eine Stellenanzeige. Was sollte ich über die Firma wissen, und welche Fragen kommen im Gespräch?</blockquote></div>
+        <div class="idea"><span class="emoji" aria-hidden="true">🐕</span><h3>Haustier-Notizen</h3><blockquote>Leg eine Seite für meinen Hund an: Impfungen, Futter, Tierarzttermine.</blockquote></div>
+        <div class="idea"><span class="emoji" aria-hidden="true">📚</span><h3>Leseliste</h3><blockquote>Führe eine Leseliste für mich. Ich nenne Dir Bücher, Du notierst, warum sie mich interessieren.</blockquote></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="start" id="start">
+    <div class="wrap">
+      <p class="kicker">So geht es los</p>
+      <h2>Einrichten am Laptop oder PC</h2>
+      <p class="lead">Nicht am Handy. Du brauchst kein Konto bei GitHub und musst Dich dort nirgends anmelden.</p>
+      <ol class="steps">
+        <li><strong>Ordner laden</strong>Du lädst einen Ordner herunter. Darin liegen Anleitung und Gedächtnis des Assistenten.</li>
+        <li><strong>In Obsidian öffnen</strong>Obsidian ist ein kostenloses Notiz-Programm. Dort liest und änderst Du alles.</li>
+        <li><strong>Loslegen</strong>Du öffnest den Ordner in Deinem KI-Werkzeug. Der Assistent stellt Dir fünf kurze Fragen.</li>
+      </ol>
+      <a class="address" href="https://github.com/BeLoor/famulus#readme">github.com/BeLoor/famulus</a>
+      <div class="actions">
+        <a class="btn" href="https://github.com/BeLoor/famulus#readme">Zur Anleitung</a>
+        <button class="btn btn--ghost" id="share" type="button">Link für den Laptop merken</button>
+      </div>
+      <p class="small" id="share-note">Dauer: zehn bis 30 Minuten.</p>
+    </div>
+  </section>
+</main>
+
+<footer>Diese Seite speichert nichts und lädt nichts von fremden Servern.</footer>
+
+<script src="demo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var hero = document.getElementById("hero");
+  var gift = document.getElementById("gift");
+  var canvas = document.getElementById("sky");
+  var ctx = canvas.getContext("2d");
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var now = new Date();
+  var winter = now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6);
+
+  if (winter) document.getElementById("eyebrow").textContent = "Frohe Weihnachten";
+  if (!(window.matchMedia && matchMedia("(pointer: coarse)").matches)) {
+    document.getElementById("hint").textContent = "Klick auf das Paket";
+  }
+
+  /* ---------- Schnee und Konfetti ---------- */
+  var W = 0, H = 0, dpr = 1, flakes = [], bits = [], heroVisible = true;
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = hero.clientWidth; H = hero.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (winter) {
+      var n = Math.round(Math.min(90, (W * H) / 9000));
+      flakes = [];
+      for (var i = 0; i < n; i++) {
+        flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4,
+          v: 14 + Math.random() * 30, p: Math.random() * 6.28, a: 0.25 + Math.random() * 0.55 });
+      }
+    }
+  }
+  function burst() {
+    var r = gift.getBoundingClientRect(), h = hero.getBoundingClientRect();
+    var cx = r.left - h.left + r.width / 2, cy = r.top - h.top + r.height * 0.42;
+    var colors = ["#caa24b", "#e3c57c", "#f5f1e6", "#d9ceb8"];
+    for (var i = 0; i < 110; i++) {
+      var ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.5, sp = 180 + Math.random() * 520;
+      bits.push({ x: cx, y: cy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, w: 5 + Math.random() * 7,
+        h: 3 + Math.random() * 5, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 12,
+        c: colors[i % colors.length], life: 0, max: 1.6 + Math.random() * 1.3 });
+    }
+  }
+  var last = 0;
+  function tick(t) {
+    var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+    if (heroVisible || bits.length) {
+      ctx.clearRect(0, 0, W, H);
+      var i, f;
+      for (i = 0; i < flakes.length; i++) {
+        f = flakes[i];
+        if (!reduced) {
+          f.y += f.v * dt; f.p += dt * 0.8; f.x += Math.sin(f.p) * 10 * dt;
+          if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+        }
+        ctx.globalAlpha = f.a;
+        ctx.fillStyle = "#f5f1e6";
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+      }
+      for (i = bits.length - 1; i >= 0; i--) {
+        var b = bits[i];
+        b.life += dt;
+        if (b.life > b.max) { bits.splice(i, 1); continue; }
+        b.vy += 900 * dt; b.vx *= 0.985;
+        b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt;
+        ctx.globalAlpha = Math.max(0, 1 - Math.pow(b.life / b.max, 3));
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+        ctx.fillStyle = b.c; ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (!reduced || bits.length) requestAnimationFrame(tick);
+  }
+  size();
+  window.addEventListener("resize", size);
+  if (typeof IntersectionObserver !== "undefined") {
+    new IntersectionObserver(function (e) { heroVisible = e[0].isIntersecting; }).observe(hero);
+  }
+  requestAnimationFrame(tick);
+
+  /* ---------- Auspacken ---------- */
+  function open() {
+    if (hero.classList.contains("opened")) return;
+    hero.classList.add("opened");
+    gift.setAttribute("aria-label", "Famulus, ausgepackt");
+    if (!reduced) { burst(); if (navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} } }
+  }
+  gift.addEventListener("click", open);
+
+  /* ---------- Demo ---------- */
+  var stage = document.getElementById("demo-stage");
+  var demo = FamulusDemo.mount(stage, { layout: "auto", still: FamulusDemo.STILL });
+  var started = false;
+  function startDemo() { started = true; demo.play(600); }
+  document.getElementById("replay").addEventListener("click", startDemo);
+  if (!reduced && typeof IntersectionObserver !== "undefined") {
+    new IntersectionObserver(function (e, obs) {
+      if (e[0].isIntersecting && !started) { startDemo(); obs.disconnect(); }
+    }, { threshold: 0.35 }).observe(stage);
+  }
+
+  /* ---------- Link merken ---------- */
+  var share = document.getElementById("share");
+  var note = document.getElementById("share-note");
+  var url = "https://github.com/BeLoor/famulus";
+  share.addEventListener("click", function () {
+    if (navigator.share) {
+      navigator.share({ title: "Famulus", text: "Famulus am Laptop einrichten:", url: url }).catch(function () {});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { note.textContent = "Link kopiert."; },
+        function () { note.textContent = "Bitte abtippen: github.com/BeLoor/famulus"; });
+    } else {
+      note.textContent = "Bitte abtippen: github.com/BeLoor/famulus";
+    }
+  });
+})();
+</script>
+</body>
+</html>

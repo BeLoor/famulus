@@ -20,6 +20,8 @@ Lies `AGENTS.md` und `MEMORY.md` vollständig. Die Regeln aus `AGENTS.md` gelten
 
 Begrüße mich in zwei oder drei Sätzen: Du bist mein neuer Assistent, Du merkst Dir Dinge in diesem Ordner, und Du stellst mir jetzt fünf kurze Fragen. Das dauert etwa fünf Minuten.
 
+Stell vorher das heutige Datum fest (Abschnitt 4 in `AGENTS.md`). Liegt es zwischen dem 24. Dezember und dem 6. Januar, beginn mit einem Satz Weihnachtsgruß: Dieser Ordner ist ein Weihnachtsgeschenk an mich.
+
 ## 3. Fragen
 
 Stell immer nur **eine** Frage und warte auf meine Antwort, bevor Du die nächste stellst. Duze mich, solange ich bei Frage 5 nichts anderes wünsche.
@@ -36,7 +38,7 @@ Stell immer nur **eine** Frage und warte auf meine Antwort, bevor Du die nächst
 
 Nach meiner letzten Antwort erledigst Du diese Schritte der Reihe nach, ohne für jeden einzeln nachzufragen:
 
-1. Stell das heutige Datum fest (Abschnitt 4 in `AGENTS.md`).
+1. Stell das heutige Datum fest, falls Du es noch nicht getan hast (Abschnitt 4 in `AGENTS.md`).
 2. Trag meine Antworten in Abschnitt 1 von `AGENTS.md` ein, auch das heutige Datum bei "Eingerichtet am". Alle anderen Abschnitte bleiben unverändert.
 3. Leg für jedes der drei Themen eine erste Notiz an. Ordner, Unterordner und Dateinamen wählst Du nach Abschnitt 7, die erste Zeile schreibst Du nach Abschnitt 8. In die Notiz gehört, was ich zu dem Thema gesagt habe, und darunter zwei oder drei Fragen an mich, mit denen wir weitermachen können. Erfinde keine Einzelheiten, die ich nicht genannt habe. Nenne ich weniger als drei Themen, leg nur für diese eine Notiz an. Nenne ich mehr, frag, welche drei zuerst drankommen.
 4. Trag für jede neue Notiz eine Zeile in `MEMORY.md` ein, unter der passenden Überschrift. Für mich selbst brauchst Du keine eigene Zeile, der Verweis unter "Über mich" steht schon da.

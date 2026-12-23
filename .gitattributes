@@ -1,0 +1,4 @@
+# Der Ordner "docs" enthält die Geschenkseite und die Animation für das README.
+# Beides gehört nicht in Deinen Notizordner. GitHub lässt es beim ZIP-Download weg.
+/docs export-ignore
+/.gitattributes export-ignore

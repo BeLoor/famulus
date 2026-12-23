@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Famulus: Demo</title>
+<link rel="stylesheet" href="demo.css">
+<style>
+  html, body { margin: 0; background: #fbf8f1; }
+  body { display: grid; place-items: center; min-height: 100vh; }
+  #demo { width: min(100vw, 1200px); }
+  body.capture { display: block; min-height: 0; }
+  body.capture #demo { width: 100vw; }
+</style>
+</head>
+<body>
+<div id="demo"></div>
+<script src="demo.js"></script>
+<script>
+  // ?layout=portrait oder ?layout=landscape erzwingt ein Format.
+  // ?capture=1 hält die Animation an. Das Aufnahme-Skript stellt dann die Zeit selbst.
+  var q = new URLSearchParams(location.search);
+  var capture = q.has("capture");
+  if (capture) document.body.classList.add("capture");
+  var demo = FamulusDemo.mount(document.getElementById("demo"), { layout: q.get("layout") || "auto" });
+  window.demo = demo;
+  if (!capture) demo.play();
+</script>
+</body>
+</html>
